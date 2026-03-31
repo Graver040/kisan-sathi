@@ -1,73 +1,83 @@
-# Welcome to your Lovable project
+# Kisan Sathi
 
-## Project info
+Kisan Sathi is a farming support web app built with Vite, React, TypeScript, Tailwind CSS, and shadcn-ui. It provides a strong frontend foundation for features like dashboard analytics, weather updates, crop recommendations, pest advisory, schemes, and expense tracking.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Features
 
-## How can I edit this code?
+- Dashboard overview with crop and farm metrics
+- Weather information page
+- Recommendations and crop planning
+- Pest advisory and diagnosis guidance
+- Government schemes and help information
+- Knowledge resources for farmers
+- Expense tracking interface
+- Authentication / login flow structure
+- Responsive layout with sidebar navigation
 
-There are several ways of editing your application.
+## Tech stack
 
-**Use Lovable**
+- Vite
+- React 18
+- TypeScript
+- Tailwind CSS
+- shadcn-ui + Radix UI components
+- React Router DOM
+- Recharts
+- React Query
+- Zod + React Hook Form
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Project structure
 
-Changes made via Lovable will be committed automatically to this repo.
+- `src/pages/` – main application pages
+- `src/components/` – UI elements and layout components
+- `src/contexts/` – React context providers
+- `src/data/` – seed data and content data
+- `src/hooks/` – custom React hooks
+- `src/lib/` – utility helpers
+- `src/types/` – TypeScript types
 
-**Use your preferred IDE**
+## Getting started
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Install dependencies
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+```bash
+npm install
+```
 
-Follow these steps:
+### Development server
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Open the local URL shown in the terminal to preview the app.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### Build for production
 
-**Use GitHub Codespaces**
+```bash
+npm run build
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Preview production build
 
-## What technologies are used for this project?
+```bash
+npm run preview
+```
 
-This project is built with:
+## Scripts
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- `npm run dev` – start development server
+- `npm run build` – build production output
+- `npm run preview` – preview production build
+- `npm run lint` – run ESLint
+- `npm run test` – run Vitest
+- `npm run test:watch` – watch tests during development
 
-## How can I deploy this project?
+## Notes
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+- The app is currently a frontend prototype. Additional functionality and backend integration can be added later.
+- Update this README later with deployment steps, live demo link, and any environment variables if you connect APIs.
 
-## Can I connect a custom domain to my Lovable project?
+## License
 
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+This repository is currently unlicensed. Add a license file if you want to publish or share the project publicly.
