@@ -1,0 +1,301 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* KisanSaathi Design System - Earthy Agricultural Theme */
+
+@layer base {
+  :root {
+    /* Warm cream background - natural, easy on eyes */
+    --background: 40 30% 96%;
+    --foreground: 25 30% 15%;
+
+    /* Card surfaces with subtle warmth */
+    --card: 40 25% 98%;
+    --card-foreground: 25 30% 15%;
+
+    --popover: 40 25% 98%;
+    --popover-foreground: 25 30% 15%;
+
+    /* Primary: Earthy Green - growth, crops, prosperity */
+    --primary: 142 45% 35%;
+    --primary-foreground: 40 30% 98%;
+
+    /* Secondary: Terracotta Orange - Indian soil, harvest */
+    --secondary: 25 70% 50%;
+    --secondary-foreground: 40 30% 98%;
+
+    /* Muted: Soft sage for subtle backgrounds */
+    --muted: 80 20% 90%;
+    --muted-foreground: 25 15% 45%;
+
+    /* Accent: Golden yellow - sunshine, prosperity */
+    --accent: 45 90% 55%;
+    --accent-foreground: 25 30% 15%;
+
+    /* Water Blue for irrigation/weather elements */
+    --water: 200 70% 50%;
+    --water-foreground: 40 30% 98%;
+
+    /* Earth Brown for soil-related elements */
+    --earth: 30 40% 35%;
+    --earth-foreground: 40 30% 98%;
+
+    /* Success/Warning/Danger */
+    --success: 142 60% 40%;
+    --success-foreground: 40 30% 98%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 25 30% 15%;
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 40 30% 98%;
+
+    --border: 40 20% 85%;
+    --input: 40 20% 88%;
+    --ring: 142 45% 35%;
+
+    --radius: 0.75rem;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(142 45% 35%) 0%, hsl(142 50% 28%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(25 70% 50%) 0%, hsl(25 75% 42%) 100%);
+    --gradient-golden: linear-gradient(135deg, hsl(45 90% 55%) 0%, hsl(38 85% 50%) 100%);
+    --gradient-sky: linear-gradient(180deg, hsl(200 70% 60%) 0%, hsl(200 65% 75%) 100%);
+    --gradient-earth: linear-gradient(180deg, hsl(40 30% 96%) 0%, hsl(30 25% 88%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(142 45% 35%) 0%, hsl(142 40% 25%) 50%, hsl(25 50% 35%) 100%);
+
+    /* Shadows */
+    --shadow-soft: 0 4px 20px -4px hsl(25 30% 15% / 0.1);
+    --shadow-card: 0 2px 12px -2px hsl(25 30% 15% / 0.08);
+    --shadow-elevated: 0 8px 30px -6px hsl(25 30% 15% / 0.15);
+
+    /* Sidebar */
+    --sidebar-background: 142 35% 25%;
+    --sidebar-foreground: 40 30% 96%;
+    --sidebar-primary: 45 90% 55%;
+    --sidebar-primary-foreground: 25 30% 15%;
+    --sidebar-accent: 142 30% 30%;
+    --sidebar-accent-foreground: 40 30% 96%;
+    --sidebar-border: 142 30% 20%;
+    --sidebar-ring: 45 90% 55%;
+  }
+
+  .dark {
+    --background: 25 25% 10%;
+    --foreground: 40 25% 95%;
+
+    --card: 25 20% 14%;
+    --card-foreground: 40 25% 95%;
+
+    --popover: 25 20% 14%;
+    --popover-foreground: 40 25% 95%;
+
+    --primary: 142 50% 45%;
+    --primary-foreground: 25 25% 10%;
+
+    --secondary: 25 65% 55%;
+    --secondary-foreground: 25 25% 10%;
+
+    --muted: 25 15% 20%;
+    --muted-foreground: 40 15% 65%;
+
+    --accent: 45 85% 50%;
+    --accent-foreground: 25 25% 10%;
+
+    --water: 200 65% 55%;
+    --water-foreground: 25 25% 10%;
+
+    --earth: 30 35% 45%;
+    --earth-foreground: 40 25% 95%;
+
+    --success: 142 55% 45%;
+    --success-foreground: 25 25% 10%;
+    --warning: 38 88% 55%;
+    --warning-foreground: 25 25% 10%;
+    --destructive: 0 60% 55%;
+    --destructive-foreground: 40 25% 95%;
+
+    --border: 25 15% 22%;
+    --input: 25 15% 22%;
+    --ring: 142 50% 45%;
+
+    --sidebar-background: 25 20% 12%;
+    --sidebar-foreground: 40 25% 95%;
+    --sidebar-primary: 45 85% 50%;
+    --sidebar-primary-foreground: 25 25% 10%;
+    --sidebar-accent: 25 15% 18%;
+    --sidebar-accent-foreground: 40 25% 95%;
+    --sidebar-border: 25 15% 18%;
+    --sidebar-ring: 45 85% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+}
+
+@layer components {
+  .card-farm {
+    @apply bg-card rounded-xl border border-border p-5;
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-elevated {
+    @apply bg-card rounded-xl border border-border p-6;
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .gradient-secondary {
+    background: var(--gradient-secondary);
+  }
+
+  .gradient-golden {
+    background: var(--gradient-golden);
+  }
+
+  .gradient-hero {
+    background: var(--gradient-hero);
+  }
+
+  .text-gradient {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-card {
+    @apply bg-card rounded-xl border border-border p-4 transition-all duration-200 hover:scale-[1.02];
+    box-shadow: var(--shadow-soft);
+  }
+
+  .icon-circle {
+    @apply w-12 h-12 rounded-full flex items-center justify-center;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground;
+  }
+
+  .nav-item-active {
+    @apply bg-sidebar-accent text-sidebar-foreground font-medium;
+  }
+
+  .input-farm {
+    @apply w-full px-4 py-3 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200;
+  }
+
+  .btn-primary {
+    @apply px-6 py-3 rounded-lg font-medium text-primary-foreground transition-all duration-200 hover:opacity-90 active:scale-[0.98];
+    background: var(--gradient-primary);
+  }
+
+  .btn-secondary {
+    @apply px-6 py-3 rounded-lg font-medium text-secondary-foreground transition-all duration-200 hover:opacity-90 active:scale-[0.98];
+    background: var(--gradient-secondary);
+  }
+
+  .btn-golden {
+    @apply px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:opacity-90 active:scale-[0.98];
+    background: var(--gradient-golden);
+    color: hsl(25 30% 15%);
+  }
+
+  .alert-info {
+    @apply p-4 rounded-lg border;
+    background: hsl(200 70% 50% / 0.1);
+    border-color: hsl(200 70% 50% / 0.3);
+  }
+
+  .alert-warning {
+    @apply p-4 rounded-lg border;
+    background: hsl(38 92% 50% / 0.1);
+    border-color: hsl(38 92% 50% / 0.3);
+  }
+
+  .alert-success {
+    @apply p-4 rounded-lg border;
+    background: hsl(142 60% 40% / 0.1);
+    border-color: hsl(142 60% 40% / 0.3);
+  }
+
+  .alert-danger {
+    @apply p-4 rounded-lg border;
+    background: hsl(0 65% 50% / 0.1);
+    border-color: hsl(0 65% 50% / 0.3);
+  }
+
+  .badge-primary {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/10 text-primary;
+  }
+
+  .badge-secondary {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-secondary/10 text-secondary;
+  }
+
+  .badge-success {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
+    background: hsl(142 60% 40% / 0.1);
+    color: hsl(142 60% 35%);
+  }
+
+  .badge-warning {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
+    background: hsl(38 92% 50% / 0.15);
+    color: hsl(30 80% 35%);
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.4s ease-out forwards;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.3s ease-out forwards;
+  }
+
+  .animate-pulse-soft {
+    animation: pulseSoft 2s ease-in-out infinite;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes pulseSoft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+}
