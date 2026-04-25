@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Large datasets and backend
+backend/
+dataset/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

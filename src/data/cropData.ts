@@ -25,13 +25,13 @@ export const CROP_TYPES = [
 ];
 
 export const SOIL_TYPES = [
-  { value: 'alluvial', label: 'Alluvial Soil (जलोढ़ मिट्टी)', crops: ['rice', 'wheat', 'sugarcane', 'maize'] },
-  { value: 'black', label: 'Black Soil (काली मिट्टी)', crops: ['cotton', 'soybean', 'groundnut', 'wheat'] },
-  { value: 'red', label: 'Red Soil (लाल मिट्टी)', crops: ['groundnut', 'potato', 'millets', 'pulses'] },
-  { value: 'laterite', label: 'Laterite Soil (लैटेराइट)', crops: ['tea', 'coffee', 'cashew', 'rubber'] },
-  { value: 'sandy', label: 'Sandy Soil (बालू मिट्टी)', crops: ['groundnut', 'millets', 'mustard'] },
-  { value: 'clay', label: 'Clay Soil (चिकनी मिट्टी)', crops: ['rice', 'wheat', 'jute'] },
-  { value: 'loamy', label: 'Loamy Soil (दोमट मिट्टी)', crops: ['vegetables', 'fruits', 'wheat', 'pulses'] },
+  { value: 'alluvial', label: 'Alluvial Soil (जलोढ़ मिट्टी)', crops: ['rice', 'wheat', 'sugarcane', 'maize'], irrigation: ['flood', 'sprinkler', 'drip'] },
+  { value: 'black', label: 'Black Soil (काली मिट्टी)', crops: ['cotton', 'soybean', 'groundnut', 'wheat'], irrigation: ['drip', 'rainfed'] },
+  { value: 'red', label: 'Red Soil (लाल मिट्टी)', crops: ['groundnut', 'potato', 'millets', 'pulses'], irrigation: ['drip', 'sprinkler'] },
+  { value: 'laterite', label: 'Laterite Soil (लैटेराइट)', crops: ['tea', 'coffee', 'cashew', 'rubber'], irrigation: ['drip', 'sprinkler'] },
+  { value: 'sandy', label: 'Sandy Soil (बालू मिट्टी)', crops: ['groundnut', 'millets', 'mustard'], irrigation: ['drip', 'sprinkler'] },
+  { value: 'clay', label: 'Clay Soil (चिकनी मिट्टी)', crops: ['rice', 'wheat', 'jute'], irrigation: ['flood', 'drip'] },
+  { value: 'loamy', label: 'Loamy Soil (दोमट मिट्टी)', crops: ['vegetables', 'fruits', 'wheat', 'pulses'], irrigation: ['drip', 'sprinkler', 'flood'] },
 ];
 
 export const GROWTH_STAGES = [
@@ -129,7 +129,7 @@ export const COMMON_PESTS = [
   },
 ];
 
-export function getWaterRecommendation(cropType: string, soilType: string, fieldSize: number): {
+export function getWaterRecommendation(cropType: string, soilType: string, fieldSize: number, fieldUnit: string = 'acre'): {
   dailyWater: number;
   irrigationInterval: number;
   bestTime: string;
@@ -138,34 +138,49 @@ export function getWaterRecommendation(cropType: string, soilType: string, field
   const crop = CROP_TYPES.find(c => c.value === cropType);
   const soil = SOIL_TYPES.find(s => s.value === soilType);
   
-  let baseWater = 500; // liters per acre
+  // Convert area to acres for standard calculation
+  let areaInAcres = fieldSize;
+  if (fieldUnit === 'hectare') areaInAcres = fieldSize * 2.47105;
+  if (fieldUnit === 'bigha') areaInAcres = fieldSize * 0.617; // Common standardized bigha
+
+  // Base water requirement per acre per day (Liters)
+  let baseWater = 4000; 
   let interval = 3; // days
   
+  // Adjust by crop water need (approximating Crop Coefficient Kc)
   if (crop?.waterNeed === 'high') {
-    baseWater = 800;
+    baseWater = 6500;
     interval = 2;
   } else if (crop?.waterNeed === 'low') {
-    baseWater = 300;
+    baseWater = 2500;
     interval = 5;
   }
   
+  // Adjust by soil retention capability
   if (soil?.value === 'sandy') {
-    baseWater *= 1.3;
-    interval = Math.max(1, interval - 1);
+    baseWater *= 1.4; // High percolation, needs more frequent watering
+    interval = Math.max(1, interval - 2);
   } else if (soil?.value === 'clay') {
-    baseWater *= 0.8;
-    interval += 1;
+    baseWater *= 0.7; // High retention, needs less frequent watering
+    interval += 2;
+  } else if (soil?.value === 'loamy' || soil?.value === 'alluvial') {
+    baseWater *= 0.9; // Good retention
   }
   
+  // Calculate final total volume per irrigation event, then convert to daily average if needed
+  // For dashboard, we show daily average but also interval. 
+  const totalWaterPerDay = Math.round(baseWater * areaInAcres);
+  
   return {
-    dailyWater: Math.round(baseWater * fieldSize),
+    dailyWater: totalWaterPerDay,
     irrigationInterval: interval,
-    bestTime: 'Early morning (6-8 AM) or Evening (5-7 PM)',
+    bestTime: 'Early morning (5-7 AM) or Evening (6-8 PM)',
     notes: [
-      'Avoid watering during peak sun hours',
-      'Check soil moisture before irrigation',
-      'Reduce water during rainy season',
-      crop?.waterNeed === 'high' ? 'This crop needs consistent moisture' : 'Allow soil to dry between waterings'
+      `Total water requirement: ${(totalWaterPerDay * interval).toLocaleString()} Liters every ${interval} days`,
+      'Avoid watering during peak sun hours (11 AM - 4 PM)',
+      'Check soil moisture depth before irrigation',
+      'Reduce water volume by 40% during rainy days',
+      crop?.waterNeed === 'high' ? 'This crop is highly sensitive to water stress' : 'Allow top 2 inches of soil to dry between waterings'
     ]
   };
 }

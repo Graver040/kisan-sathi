@@ -1,10 +1,16 @@
 import { useState } from 'react';
-import { Search, Book, Leaf, Bug, Droplets, ChevronRight } from 'lucide-react';
+import { Search, Book, Leaf, Bug, Droplets, ChevronRight, Lock } from 'lucide-react';
 import MainLayout from '@/components/layout/MainLayout';
 import { CROP_TYPES, SOIL_TYPES } from '@/data/cropData';
+import { useFarmer } from '@/contexts/FarmerContext';
+import { SubscriptionModal } from '@/components/subscription/SubscriptionModal';
 
 export default function KnowledgePage() {
+  const { subscriptionTier } = useFarmer();
   const [searchQuery, setSearchQuery] = useState('');
+  const [showSubscription, setShowSubscription] = useState(false);
+
+  const isLocked = subscriptionTier === 'free';
 
   const categories = [
     { icon: Leaf, label: 'Crops', count: CROP_TYPES.length, color: 'text-primary' },
@@ -19,8 +25,9 @@ export default function KnowledgePage() {
 
   return (
     <MainLayout>
-      <div className="space-y-6 animate-fade-in">
-        <div>
+      <div className="relative h-full">
+        <div className={`space-y-6 animate-fade-in ${isLocked ? 'filter blur-md pointer-events-none select-none opacity-50' : ''}`}>
+          <div>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground">Knowledge Hub</h1>
           <p className="text-muted-foreground mt-1">Search farming information and best practices</p>
         </div>
@@ -70,6 +77,32 @@ export default function KnowledgePage() {
           </p>
         </div>
       </div>
+        </div>
+
+      {isLocked && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center">
+          <div className="bg-background/95 p-8 rounded-2xl shadow-2xl max-w-md border border-border backdrop-blur-sm">
+            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Lock className="w-8 h-8 text-primary" />
+            </div>
+            <h2 className="text-2xl font-bold text-foreground mb-3">Premium Knowledge Hub</h2>
+            <p className="text-muted-foreground mb-6">
+              Access expertly curated articles, pest control strategies, and the latest agricultural practices. Upgrade to premium to unlock this feature.
+            </p>
+            <button 
+              onClick={() => setShowSubscription(true)}
+              className="btn-primary w-full py-3 text-lg shadow-lg"
+            >
+              Unlock Premium
+            </button>
+          </div>
+        </div>
+      )}
+
+      <SubscriptionModal 
+        isOpen={showSubscription} 
+        onClose={() => setShowSubscription(false)} 
+      />
     </MainLayout>
   );
 }

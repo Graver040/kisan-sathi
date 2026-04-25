@@ -121,7 +121,9 @@ export default function CropSetupPage() {
               Soil Type
             </label>
             <div className="grid grid-cols-2 gap-3">
-              {SOIL_TYPES.map(soil => (
+              {SOIL_TYPES.map(soil => {
+                const isRecommended = formData.cropType && soil.crops.includes(formData.cropType);
+                return (
                 <button
                   key={soil.value}
                   type="button"
@@ -129,12 +131,15 @@ export default function CropSetupPage() {
                   className={`p-3 rounded-lg border text-left transition-all ${
                     formData.soilType === soil.value
                       ? 'border-earth bg-earth/5 ring-2 ring-earth'
-                      : 'border-border hover:border-earth/50 hover:bg-muted/50'
+                      : isRecommended ? 'border-success bg-success/5 hover:border-success/50' : 'border-border hover:border-earth/50 hover:bg-muted/50'
                   }`}
                 >
-                  <p className="font-medium text-foreground text-sm">{soil.label}</p>
+                  <div className="flex justify-between items-start">
+                    <p className="font-medium text-foreground text-sm">{soil.label}</p>
+                    {isRecommended && <span className="text-[10px] bg-success/20 text-success px-2 py-0.5 rounded-full ml-1">Best Match</span>}
+                  </div>
                 </button>
-              ))}
+              )})}
             </div>
             {errors.soilType && <p className="text-destructive text-sm mt-1">{errors.soilType}</p>}
             
@@ -202,7 +207,12 @@ export default function CropSetupPage() {
                 { value: 'sprinkler', label: 'Sprinkler', desc: 'Even coverage' },
                 { value: 'flood', label: 'Flood/Canal', desc: 'Traditional method' },
                 { value: 'rainfed', label: 'Rainfed', desc: 'Depends on rainfall' },
-              ].map(type => (
+              ].map(type => {
+                // Check if soil has irrigation mapping and if this type is recommended
+                const soilHasIrrigation = selectedSoil && 'irrigation' in selectedSoil;
+                const isRecommended = soilHasIrrigation && (selectedSoil as any).irrigation.includes(type.value);
+                
+                return (
                 <button
                   key={type.value}
                   type="button"
@@ -210,13 +220,18 @@ export default function CropSetupPage() {
                   className={`p-3 rounded-lg border text-left transition-all ${
                     formData.irrigationType === type.value
                       ? 'border-water bg-water/5 ring-2 ring-water'
-                      : 'border-border hover:border-water/50 hover:bg-muted/50'
+                      : isRecommended ? 'border-success bg-success/5 hover:border-success/50' : 'border-border hover:border-water/50 hover:bg-muted/50'
                   }`}
                 >
-                  <p className="font-medium text-foreground text-sm">{type.label}</p>
-                  <p className="text-xs text-muted-foreground">{type.desc}</p>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <p className="font-medium text-foreground text-sm">{type.label}</p>
+                      <p className="text-xs text-muted-foreground">{type.desc}</p>
+                    </div>
+                    {isRecommended && <span className="text-[10px] bg-success/20 text-success px-2 py-0.5 rounded-full ml-1 whitespace-nowrap">Recommended</span>}
+                  </div>
                 </button>
-              ))}
+              )})}
             </div>
           </div>
 

@@ -1,43 +1,27 @@
-import { CloudRain, Sun, Wind, Droplets, AlertTriangle, ThermometerSun, Umbrella } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CloudRain, Sun, Wind, Droplets, AlertTriangle, ThermometerSun, Umbrella, Loader2 } from 'lucide-react';
 import MainLayout from '@/components/layout/MainLayout';
 import { useFarmer } from '@/contexts/FarmerContext';
+import { fetchCoordinates, fetchWeather, WeatherData } from '@/lib/weather';
 
-const weatherData = {
-  current: {
-    temp: 32,
-    humidity: 65,
-    windSpeed: 12,
-    condition: 'Partly Cloudy',
-    rainChance: 20,
+const staticAlerts = [
+  {
+    id: '1',
+    type: 'heat' as const,
+    severity: 'high' as const,
+    title: 'Heat Wave Warning',
+    message: 'Temperature expected to exceed 38°C on Thursday. Take precautions.',
+    recommendation: 'Increase irrigation frequency. Provide shade for sensitive crops. Water early morning or late evening.',
   },
-  forecast: [
-    { day: 'Today', high: 34, low: 24, condition: 'sunny', rain: 10 },
-    { day: 'Tomorrow', high: 36, low: 25, condition: 'hot', rain: 5 },
-    { day: 'Wed', high: 33, low: 23, condition: 'cloudy', rain: 40 },
-    { day: 'Thu', high: 30, low: 22, condition: 'rainy', rain: 80 },
-    { day: 'Fri', high: 28, low: 21, condition: 'rainy', rain: 70 },
-    { day: 'Sat', high: 31, low: 22, condition: 'cloudy', rain: 30 },
-    { day: 'Sun', high: 33, low: 24, condition: 'sunny', rain: 10 },
-  ],
-  alerts: [
-    {
-      id: '1',
-      type: 'heat' as const,
-      severity: 'high' as const,
-      title: 'Heat Wave Warning',
-      message: 'Temperature expected to exceed 38°C on Thursday. Take precautions.',
-      recommendation: 'Increase irrigation frequency. Provide shade for sensitive crops. Water early morning or late evening.',
-    },
-    {
-      id: '2',
-      type: 'rain' as const,
-      severity: 'medium' as const,
-      title: 'Heavy Rainfall Expected',
-      message: 'Heavy rain predicted for Thursday-Friday. 50-80mm expected.',
-      recommendation: 'Ensure proper drainage. Postpone fertilizer application. Cover harvested crops.',
-    },
-  ],
-};
+  {
+    id: '2',
+    type: 'rain' as const,
+    severity: 'medium' as const,
+    title: 'Heavy Rainfall Expected',
+    message: 'Heavy rain predicted for Thursday-Friday. 50-80mm expected.',
+    recommendation: 'Ensure proper drainage. Postpone fertilizer application. Cover harvested crops.',
+  },
+];
 
 const getWeatherIcon = (condition: string) => {
   switch (condition) {
@@ -55,6 +39,40 @@ const getWeatherIcon = (condition: string) => {
 
 export default function WeatherPage() {
   const { farmer } = useFarmer();
+  const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadWeather() {
+      setLoading(true);
+      const district = farmer?.district || 'Pune';
+      const state = farmer?.state || 'Maharashtra';
+      
+      const coords = await fetchCoordinates(district, state);
+      if (coords) {
+        const data = await fetchWeather(coords.lat, coords.lon);
+        if (data) {
+          setWeatherData(data);
+        }
+      }
+      setLoading(false);
+    }
+    
+    loadWeather();
+  }, [farmer]);
+
+  if (loading || !weatherData) {
+    return (
+      <MainLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="text-center">
+            <Loader2 className="w-10 h-10 animate-spin text-primary mx-auto mb-4" />
+            <p className="text-muted-foreground">Loading real-time weather...</p>
+          </div>
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
@@ -130,7 +148,7 @@ export default function WeatherPage() {
             <h3 className="text-lg font-semibold text-foreground">Weather Alerts & Recommendations</h3>
           </div>
           <div className="space-y-4">
-            {weatherData.alerts.map(alert => (
+            {staticAlerts.map(alert => (
               <div 
                 key={alert.id} 
                 className={`p-4 rounded-lg ${

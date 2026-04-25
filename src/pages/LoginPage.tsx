@@ -32,18 +32,16 @@ export default function LoginPage() {
       newErrors.phone = 'Enter valid 10-digit mobile number';
     }
     
-    if (isRegistering) {
-      if (!formData.state) {
-        newErrors.state = 'Please select your state';
-      }
-      if (!formData.district.trim()) {
-        newErrors.district = 'District is required';
-      }
-      if (!formData.pincode.trim()) {
-        newErrors.pincode = 'Pincode is required';
-      } else if (!/^\d{6}$/.test(formData.pincode)) {
-        newErrors.pincode = 'Enter valid 6-digit pincode';
-      }
+    if (!formData.state) {
+      newErrors.state = 'Please select your state';
+    }
+    if (!formData.district.trim()) {
+      newErrors.district = 'District is required';
+    }
+    if (!formData.pincode.trim()) {
+      newErrors.pincode = 'Pincode is required';
+    } else if (!/^\d{6}$/.test(formData.pincode)) {
+      newErrors.pincode = 'Enter valid 6-digit pincode';
     }
     
     setErrors(newErrors);
@@ -58,9 +56,9 @@ export default function LoginPage() {
     setFarmer({
       name: formData.name,
       phone: formData.phone,
-      state: formData.state || 'Maharashtra',
-      district: formData.district || 'Pune',
-      pincode: formData.pincode || '411001',
+      state: formData.state,
+      district: formData.district,
+      pincode: formData.pincode,
       village: formData.village,
     });
     
@@ -173,8 +171,6 @@ export default function LoginPage() {
                 {errors.phone && <p className="text-destructive text-sm mt-1">{errors.phone}</p>}
               </div>
 
-              {isRegistering && (
-                <>
                   <div>
                     <label className="block text-sm font-medium text-foreground mb-1.5">
                       <MapPin className="w-4 h-4 inline mr-2" />
@@ -234,8 +230,6 @@ export default function LoginPage() {
                       className="input-farm"
                     />
                   </div>
-                </>
-              )}
 
               <button type="submit" className="btn-primary w-full flex items-center justify-center gap-2">
                 {isRegistering ? 'Register & Continue' : 'Login'}

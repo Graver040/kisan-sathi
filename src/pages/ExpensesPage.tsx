@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Wallet, Plus, Trash2, TrendingUp, TrendingDown, IndianRupee, PieChart } from 'lucide-react';
+import { Wallet, Plus, Trash2, TrendingUp, TrendingDown, IndianRupee, PieChart, Lock } from 'lucide-react';
 import MainLayout from '@/components/layout/MainLayout';
 import { useFarmer } from '@/contexts/FarmerContext';
+import { SubscriptionModal } from '@/components/subscription/SubscriptionModal';
 import { ExpenseEntry } from '@/types/farmer';
 
 const EXPENSE_CATEGORIES = [
@@ -15,8 +16,12 @@ const EXPENSE_CATEGORIES = [
 ];
 
 export default function ExpensesPage() {
-  const { expenses, addExpense, removeExpense, cropDetails } = useFarmer();
+  const { expenses, addExpense, removeExpense, cropDetails, subscriptionTier } = useFarmer();
   const [showForm, setShowForm] = useState(false);
+  const [showSubscription, setShowSubscription] = useState(false);
+
+  const isLocked = subscriptionTier === 'free';
+
   const [newExpense, setNewExpense] = useState({
     category: 'seeds' as ExpenseEntry['category'],
     description: '',
@@ -60,8 +65,9 @@ export default function ExpensesPage() {
 
   return (
     <MainLayout>
-      <div className="space-y-6 animate-fade-in">
-        {/* Header */}
+      <div className="relative h-full">
+        <div className={`space-y-6 animate-fade-in ${isLocked ? 'filter blur-md pointer-events-none select-none opacity-50' : ''}`}>
+          {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-foreground">
@@ -297,6 +303,32 @@ export default function ExpensesPage() {
           </div>
         </div>
       </div>
+      </div>
+
+      {isLocked && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center">
+          <div className="bg-background/95 p-8 rounded-2xl shadow-2xl max-w-md border border-border backdrop-blur-sm">
+            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Lock className="w-8 h-8 text-primary" />
+            </div>
+            <h2 className="text-2xl font-bold text-foreground mb-3">Premium Feature</h2>
+            <p className="text-muted-foreground mb-6">
+              Track your farming expenses, calculate precise yields, and forecast your profits with our advanced tracker. Upgrade to premium to unlock this feature.
+            </p>
+            <button 
+              onClick={() => setShowSubscription(true)}
+              className="btn-primary w-full py-3 text-lg shadow-lg"
+            >
+              Unlock Premium
+            </button>
+          </div>
+        </div>
+      )}
+
+      <SubscriptionModal 
+        isOpen={showSubscription} 
+        onClose={() => setShowSubscription(false)} 
+      />
     </MainLayout>
   );
 }

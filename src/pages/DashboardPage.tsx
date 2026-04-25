@@ -13,6 +13,8 @@ import {
 import { useFarmer } from '@/contexts/FarmerContext';
 import { CROP_TYPES, GROWTH_STAGES, getWaterRecommendation } from '@/data/cropData';
 import MainLayout from '@/components/layout/MainLayout';
+import { fetchCoordinates, fetchWeather, WeatherData } from '@/lib/weather';
+import { useEffect, useState } from 'react';
 
 export default function DashboardPage() {
   const { farmer, cropDetails, checklist } = useFarmer();
@@ -27,6 +29,25 @@ export default function DashboardPage() {
     );
   }
 
+  const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
+
+  useEffect(() => {
+    async function loadWeather() {
+      const district = farmer?.district || 'Pune';
+      const state = farmer?.state || 'Maharashtra';
+      
+      const coords = await fetchCoordinates(district, state);
+      if (coords) {
+        const data = await fetchWeather(coords.lat, coords.lon);
+        if (data) {
+          setWeatherData(data);
+        }
+      }
+    }
+    
+    loadWeather();
+  }, [farmer]);
+
   const crop = CROP_TYPES.find(c => c.value === cropDetails.cropType);
   const daysSinceSowing = Math.floor(
     (new Date().getTime() - new Date(cropDetails.sowingDate).getTime()) / (1000 * 60 * 60 * 24)
@@ -35,7 +56,7 @@ export default function DashboardPage() {
     stage => daysSinceSowing >= stage.daysRange[0] && daysSinceSowing <= stage.daysRange[1]
   ) || GROWTH_STAGES[0];
   
-  const waterRec = getWaterRecommendation(cropDetails.cropType, cropDetails.soilType, cropDetails.fieldSize);
+  const waterRec = getWaterRecommendation(cropDetails.cropType, cropDetails.soilType, cropDetails.fieldSize, cropDetails.fieldUnit);
   const completedTasks = checklist.filter(item => item.completed).length;
   const totalTasks = checklist.length;
 
@@ -165,17 +186,23 @@ export default function DashboardPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="text-center p-4 bg-accent/10 rounded-lg">
                   <Sun className="w-8 h-8 mx-auto text-accent" />
-                  <p className="text-2xl font-bold text-foreground mt-2">32°C</p>
+                  <p className="text-2xl font-bold text-foreground mt-2">
+                    {weatherData ? `${weatherData.current.temp}°C` : '--°C'}
+                  </p>
                   <p className="text-sm text-muted-foreground">Temperature</p>
                 </div>
                 <div className="text-center p-4 bg-water/10 rounded-lg">
                   <CloudRain className="w-8 h-8 mx-auto text-water" />
-                  <p className="text-2xl font-bold text-foreground mt-2">65%</p>
+                  <p className="text-2xl font-bold text-foreground mt-2">
+                    {weatherData ? `${weatherData.current.humidity}%` : '--%'}
+                  </p>
                   <p className="text-sm text-muted-foreground">Humidity</p>
                 </div>
                 <div className="text-center p-4 bg-primary/10 rounded-lg">
                   <Droplets className="w-8 h-8 mx-auto text-primary" />
-                  <p className="text-2xl font-bold text-foreground mt-2">20%</p>
+                  <p className="text-2xl font-bold text-foreground mt-2">
+                    {weatherData ? `${weatherData.current.rainChance}%` : '--%'}
+                  </p>
                   <p className="text-sm text-muted-foreground">Rain Chance</p>
                 </div>
                 <div className="text-center p-4 bg-secondary/10 rounded-lg">

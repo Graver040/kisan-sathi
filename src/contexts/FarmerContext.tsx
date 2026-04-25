@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { FarmerProfile, CropDetails, ExpenseEntry, ChecklistItem } from '@/types/farmer';
+
+export type SubscriptionTier = 'free' | 'monthly' | 'annual';
 
 interface FarmerContextType {
   farmer: FarmerProfile | null;
@@ -13,6 +15,12 @@ interface FarmerContextType {
   toggleChecklistItem: (id: string) => void;
   isLoggedIn: boolean;
   logout: () => void;
+  subscriptionTier: SubscriptionTier;
+  setSubscriptionTier: (tier: SubscriptionTier) => void;
+  diagnosisCount: number;
+  incrementDiagnosis: () => void;
+  extraUploads: number;
+  addExtraUploads: (amount: number) => void;
 }
 
 const FarmerContext = createContext<FarmerContextType | undefined>(undefined);
@@ -29,10 +37,64 @@ const DEFAULT_CHECKLIST: ChecklistItem[] = [
 ];
 
 export function FarmerProvider({ children }: { children: ReactNode }) {
-  const [farmer, setFarmer] = useState<FarmerProfile | null>(null);
-  const [cropDetails, setCropDetails] = useState<CropDetails | null>(null);
-  const [expenses, setExpenses] = useState<ExpenseEntry[]>([]);
-  const [checklist, setChecklist] = useState<ChecklistItem[]>(DEFAULT_CHECKLIST);
+  const [farmer, setFarmer] = useState<FarmerProfile | null>(() => {
+    const saved = localStorage.getItem('kisan_farmer');
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [cropDetails, setCropDetails] = useState<CropDetails | null>(() => {
+    const saved = localStorage.getItem('kisan_cropDetails');
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [expenses, setExpenses] = useState<ExpenseEntry[]>(() => {
+    const saved = localStorage.getItem('kisan_expenses');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [checklist, setChecklist] = useState<ChecklistItem[]>(() => {
+    const saved = localStorage.getItem('kisan_checklist');
+    return saved ? JSON.parse(saved) : DEFAULT_CHECKLIST;
+  });
+  const [subscriptionTier, setSubscriptionTier] = useState<SubscriptionTier>(() => {
+    const saved = localStorage.getItem('kisan_sub_tier');
+    return saved ? JSON.parse(saved) : 'free';
+  });
+  const [diagnosisCount, setDiagnosisCount] = useState<number>(() => {
+    const saved = localStorage.getItem('kisan_diag_count');
+    return saved ? JSON.parse(saved) : 0;
+  });
+  const [extraUploads, setExtraUploads] = useState<number>(() => {
+    const saved = localStorage.getItem('kisan_extra_uploads');
+    return saved ? JSON.parse(saved) : 0;
+  });
+
+  useEffect(() => {
+    if (farmer) localStorage.setItem('kisan_farmer', JSON.stringify(farmer));
+    else localStorage.removeItem('kisan_farmer');
+  }, [farmer]);
+
+  useEffect(() => {
+    if (cropDetails) localStorage.setItem('kisan_cropDetails', JSON.stringify(cropDetails));
+    else localStorage.removeItem('kisan_cropDetails');
+  }, [cropDetails]);
+
+  useEffect(() => {
+    localStorage.setItem('kisan_expenses', JSON.stringify(expenses));
+  }, [expenses]);
+
+  useEffect(() => {
+    localStorage.setItem('kisan_checklist', JSON.stringify(checklist));
+  }, [checklist]);
+
+  useEffect(() => {
+    localStorage.setItem('kisan_sub_tier', JSON.stringify(subscriptionTier));
+  }, [subscriptionTier]);
+
+  useEffect(() => {
+    localStorage.setItem('kisan_diag_count', JSON.stringify(diagnosisCount));
+  }, [diagnosisCount]);
+
+  useEffect(() => {
+    localStorage.setItem('kisan_extra_uploads', JSON.stringify(extraUploads));
+  }, [extraUploads]);
 
   const addExpense = (expense: ExpenseEntry) => {
     setExpenses(prev => [...prev, expense]);
@@ -55,6 +117,23 @@ export function FarmerProvider({ children }: { children: ReactNode }) {
     setCropDetails(null);
     setExpenses([]);
     setChecklist(DEFAULT_CHECKLIST);
+    setSubscriptionTier('free');
+    setDiagnosisCount(0);
+    setExtraUploads(0);
+  };
+
+  const incrementDiagnosis = () => {
+    if (subscriptionTier === 'free') {
+      if (extraUploads > 0) {
+        setExtraUploads(prev => prev - 1);
+      } else {
+        setDiagnosisCount(prev => prev + 1);
+      }
+    }
+  };
+
+  const addExtraUploads = (amount: number) => {
+    setExtraUploads(prev => prev + amount);
   };
 
   return (
@@ -71,6 +150,12 @@ export function FarmerProvider({ children }: { children: ReactNode }) {
         toggleChecklistItem,
         isLoggedIn: farmer !== null,
         logout,
+        subscriptionTier,
+        setSubscriptionTier,
+        diagnosisCount,
+        incrementDiagnosis,
+        extraUploads,
+        addExtraUploads,
       }}
     >
       {children}
