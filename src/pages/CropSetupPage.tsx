@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sprout, Droplets, MapPin, Calendar, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Sprout, Droplets, MapPin, Calendar, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 import { useFarmer } from '@/contexts/FarmerContext';
 import { CROP_TYPES, SOIL_TYPES } from '@/data/cropData';
+import { toast } from 'sonner';
 
 export default function CropSetupPage() {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ export default function CropSetupPage() {
     irrigationType: 'drip' as 'drip' | 'sprinkler' | 'flood' | 'rainfed',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isLoading, setIsLoading] = useState(false);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -37,21 +39,55 @@ export default function CropSetupPage() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!validateForm()) return;
     
-    setCropDetails({
+    setIsLoading(true);
+    const cropData = {
+      farmerId: farmer?.id,
       cropType: formData.cropType,
       soilType: formData.soilType,
       fieldSize: parseFloat(formData.fieldSize),
       fieldUnit: formData.fieldUnit,
       sowingDate: formData.sowingDate,
       irrigationType: formData.irrigationType,
-    });
-    
-    navigate('/dashboard');
+    };
+
+    try {
+      // Save to local context
+      setCropDetails({
+        cropType: formData.cropType,
+        soilType: formData.soilType,
+        fieldSize: parseFloat(formData.fieldSize),
+        fieldUnit: formData.fieldUnit,
+        sowingDate: formData.sowingDate,
+        irrigationType: formData.irrigationType,
+      });
+
+      // Save to backend if logged in
+      if (farmer?.id) {
+        const response = await fetch('http://localhost:5000/api/crops', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cropData),
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to save crop details to server');
+        }
+      }
+      
+      toast.success('Crop setup complete!');
+      navigate('/dashboard');
+    } catch (error) {
+      console.error('Crop setup error:', error);
+      toast.error('Could not save details to server. Local data saved.');
+      navigate('/dashboard'); // Still navigate since local state is updated
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const selectedCrop = CROP_TYPES.find(c => c.value === formData.cropType);
@@ -89,6 +125,7 @@ export default function CropSetupPage() {
                 <button
                   key={crop.value}
                   type="button"
+                  disabled={isLoading}
                   onClick={() => setFormData({ ...formData, cropType: crop.value })}
                   className={`p-3 rounded-lg border text-left transition-all ${
                     formData.cropType === crop.value
@@ -103,6 +140,7 @@ export default function CropSetupPage() {
             </div>
             <select
               value={formData.cropType}
+              disabled={isLoading}
               onChange={(e) => setFormData({ ...formData, cropType: e.target.value })}
               className="input-farm mt-3"
             >
@@ -127,6 +165,7 @@ export default function CropSetupPage() {
                 <button
                   key={soil.value}
                   type="button"
+                  disabled={isLoading}
                   onClick={() => setFormData({ ...formData, soilType: soil.value })}
                   className={`p-3 rounded-lg border text-left transition-all ${
                     formData.soilType === soil.value
@@ -163,12 +202,14 @@ export default function CropSetupPage() {
                 step="0.1"
                 min="0"
                 placeholder="Enter size"
+                disabled={isLoading}
                 value={formData.fieldSize}
                 onChange={(e) => setFormData({ ...formData, fieldSize: e.target.value })}
                 className="input-farm flex-1"
               />
               <select
                 value={formData.fieldUnit}
+                disabled={isLoading}
                 onChange={(e) => setFormData({ ...formData, fieldUnit: e.target.value as any })}
                 className="input-farm w-32"
               >
@@ -188,6 +229,7 @@ export default function CropSetupPage() {
             </label>
             <input
               type="date"
+              disabled={isLoading}
               value={formData.sowingDate}
               onChange={(e) => setFormData({ ...formData, sowingDate: e.target.value })}
               className="input-farm"
@@ -208,7 +250,6 @@ export default function CropSetupPage() {
                 { value: 'flood', label: 'Flood/Canal', desc: 'Traditional method' },
                 { value: 'rainfed', label: 'Rainfed', desc: 'Depends on rainfall' },
               ].map(type => {
-                // Check if soil has irrigation mapping and if this type is recommended
                 const soilHasIrrigation = selectedSoil && 'irrigation' in selectedSoil;
                 const isRecommended = soilHasIrrigation && (selectedSoil as any).irrigation.includes(type.value);
                 
@@ -216,6 +257,7 @@ export default function CropSetupPage() {
                 <button
                   key={type.value}
                   type="button"
+                  disabled={isLoading}
                   onClick={() => setFormData({ ...formData, irrigationType: type.value as any })}
                   className={`p-3 rounded-lg border text-left transition-all ${
                     formData.irrigationType === type.value
@@ -250,15 +292,20 @@ export default function CropSetupPage() {
           <div className="flex gap-4">
             <button
               type="button"
+              disabled={isLoading}
               onClick={() => navigate('/')}
               className="flex-1 px-6 py-3 rounded-lg border border-border text-foreground font-medium hover:bg-muted transition-colors flex items-center justify-center gap-2"
             >
               <ArrowLeft className="w-5 h-5" />
               Back
             </button>
-            <button type="submit" className="flex-1 btn-primary flex items-center justify-center gap-2">
-              Get Recommendations
-              <ArrowRight className="w-5 h-5" />
+            <button 
+              type="submit" 
+              className="flex-1 btn-primary flex items-center justify-center gap-2"
+              disabled={isLoading}
+            >
+              {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Get Recommendations'}
+              {!isLoading && <ArrowRight className="w-5 h-5" />}
             </button>
           </div>
         </form>

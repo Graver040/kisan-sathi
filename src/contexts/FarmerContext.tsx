@@ -3,6 +3,8 @@ import { FarmerProfile, CropDetails, ExpenseEntry, ChecklistItem } from '@/types
 
 export type SubscriptionTier = 'free' | 'monthly' | 'annual';
 
+const API_URL = 'http://localhost:5002/api';
+
 interface FarmerContextType {
   farmer: FarmerProfile | null;
   setFarmer: (farmer: FarmerProfile | null) => void;
@@ -21,6 +23,7 @@ interface FarmerContextType {
   incrementDiagnosis: () => void;
   extraUploads: number;
   addExtraUploads: (amount: number) => void;
+  fetchFarmerData: (farmerId: string) => Promise<void>;
 }
 
 const FarmerContext = createContext<FarmerContextType | undefined>(undefined);
@@ -66,9 +69,36 @@ export function FarmerProvider({ children }: { children: ReactNode }) {
     return saved ? JSON.parse(saved) : 0;
   });
 
+  const fetchFarmerData = async (farmerId: string) => {
+    try {
+      // Fetch Crop Details
+      const cropRes = await fetch(`${API_URL}/crops/${farmerId}`);
+      if (cropRes.ok) {
+        const cropData = await cropRes.json();
+        setCropDetails(cropData);
+      }
+
+      // Fetch Expenses
+      const expenseRes = await fetch(`${API_URL}/expenses/${farmerId}`);
+      if (expenseRes.ok) {
+        const expenseData = await expenseRes.json();
+        setExpenses(expenseData);
+      }
+    } catch (error) {
+      console.error('Error fetching farmer data:', error);
+    }
+  };
+
   useEffect(() => {
-    if (farmer) localStorage.setItem('kisan_farmer', JSON.stringify(farmer));
-    else localStorage.removeItem('kisan_farmer');
+    if (farmer) {
+      localStorage.setItem('kisan_farmer', JSON.stringify(farmer));
+      // Optionally fetch data from backend if we have a farmer ID
+      if (farmer.id) {
+        fetchFarmerData(farmer.id);
+      }
+    } else {
+      localStorage.removeItem('kisan_farmer');
+    }
   }, [farmer]);
 
   useEffect(() => {
@@ -88,20 +118,32 @@ export function FarmerProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('kisan_sub_tier', JSON.stringify(subscriptionTier));
   }, [subscriptionTier]);
 
-  useEffect(() => {
-    localStorage.setItem('kisan_diag_count', JSON.stringify(diagnosisCount));
-  }, [diagnosisCount]);
-
-  useEffect(() => {
-    localStorage.setItem('kisan_extra_uploads', JSON.stringify(extraUploads));
-  }, [extraUploads]);
-
-  const addExpense = (expense: ExpenseEntry) => {
+  const addExpense = async (expense: ExpenseEntry) => {
+    // Add to local state first for responsiveness
     setExpenses(prev => [...prev, expense]);
+
+    // Save to backend if logged in
+    if (farmer?.id) {
+      try {
+        await fetch(`${API_URL}/expenses`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...expense, farmerId: farmer.id })
+        });
+      } catch (error) {
+        console.error('Error saving expense:', error);
+      }
+    }
   };
 
-  const removeExpense = (id: string) => {
+  const removeExpense = async (id: string) => {
     setExpenses(prev => prev.filter(e => e.id !== id));
+    
+    try {
+      await fetch(`${API_URL}/expenses/${id}`, { method: 'DELETE' });
+    } catch (error) {
+      console.error('Error removing expense:', error);
+    }
   };
 
   const toggleChecklistItem = (id: string) => {
@@ -156,6 +198,7 @@ export function FarmerProvider({ children }: { children: ReactNode }) {
         incrementDiagnosis,
         extraUploads,
         addExtraUploads,
+        fetchFarmerData
       }}
     >
       {children}

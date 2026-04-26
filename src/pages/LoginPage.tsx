@@ -1,23 +1,19 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Leaf, Phone, User, MapPin, ArrowRight } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
+import { Leaf, Phone, User, ArrowRight, Loader2 } from 'lucide-react';
 import { useFarmer } from '@/contexts/FarmerContext';
-import { INDIAN_STATES } from '@/data/cropData';
 import heroImage from '@/assets/hero-farm.jpg';
+import { toast } from 'sonner';
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { setFarmer } = useFarmer();
-  const [isRegistering, setIsRegistering] = useState(false);
+  const { setFarmer, fetchFarmerData } = useFarmer();
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
-    state: '',
-    district: '',
-    pincode: '',
-    village: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isLoading, setIsLoading] = useState(false);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -32,37 +28,47 @@ export default function LoginPage() {
       newErrors.phone = 'Enter valid 10-digit mobile number';
     }
     
-    if (!formData.state) {
-      newErrors.state = 'Please select your state';
-    }
-    if (!formData.district.trim()) {
-      newErrors.district = 'District is required';
-    }
-    if (!formData.pincode.trim()) {
-      newErrors.pincode = 'Pincode is required';
-    } else if (!/^\d{6}$/.test(formData.pincode)) {
-      newErrors.pincode = 'Enter valid 6-digit pincode';
-    }
-    
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!validateForm()) return;
     
-    setFarmer({
-      name: formData.name,
-      phone: formData.phone,
-      state: formData.state,
-      district: formData.district,
-      pincode: formData.pincode,
-      village: formData.village,
-    });
-    
-    navigate('/crop-setup');
+    setIsLoading(true);
+    try {
+      const response = await fetch('http://localhost:5002/api/farmers/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setFarmer({
+          id: data._id,
+          name: data.name,
+          phone: data.phone,
+          state: data.state,
+          district: data.district,
+          pincode: data.pincode,
+          village: data.village,
+        });
+        
+        toast.success('Login successful!');
+        navigate('/dashboard');
+      } else {
+        toast.error(data.message || 'Login failed');
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      toast.error('Could not connect to server. Make sure backend is running.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -126,13 +132,10 @@ export default function LoginPage() {
 
           <div className="card-elevated">
             <h2 className="text-2xl font-bold text-foreground mb-2">
-              {isRegistering ? 'Create Account' : 'Welcome Back'}
+              Welcome Back
             </h2>
             <p className="text-muted-foreground mb-6">
-              {isRegistering 
-                ? 'Register to get personalized crop recommendations'
-                : 'Enter your details to continue'
-              }
+              Enter your details to continue
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -147,6 +150,7 @@ export default function LoginPage() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="input-farm"
+                  disabled={isLoading}
                 />
                 {errors.name && <p className="text-destructive text-sm mt-1">{errors.name}</p>}
               </div>
@@ -166,90 +170,29 @@ export default function LoginPage() {
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
                     className="input-farm rounded-l-none"
+                    disabled={isLoading}
                   />
                 </div>
                 {errors.phone && <p className="text-destructive text-sm mt-1">{errors.phone}</p>}
               </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-foreground mb-1.5">
-                      <MapPin className="w-4 h-4 inline mr-2" />
-                      State
-                    </label>
-                    <select
-                      value={formData.state}
-                      onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                      className="input-farm"
-                    >
-                      <option value="">Select your state</option>
-                      {INDIAN_STATES.map(state => (
-                        <option key={state} value={state}>{state}</option>
-                      ))}
-                    </select>
-                    {errors.state && <p className="text-destructive text-sm mt-1">{errors.state}</p>}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-foreground mb-1.5">
-                        District
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="District"
-                        value={formData.district}
-                        onChange={(e) => setFormData({ ...formData, district: e.target.value })}
-                        className="input-farm"
-                      />
-                      {errors.district && <p className="text-destructive text-sm mt-1">{errors.district}</p>}
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-foreground mb-1.5">
-                        Pincode
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="6-digit"
-                        value={formData.pincode}
-                        onChange={(e) => setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })}
-                        className="input-farm"
-                      />
-                      {errors.pincode && <p className="text-destructive text-sm mt-1">{errors.pincode}</p>}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-foreground mb-1.5">
-                      Village (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Enter village name"
-                      value={formData.village}
-                      onChange={(e) => setFormData({ ...formData, village: e.target.value })}
-                      className="input-farm"
-                    />
-                  </div>
-
-              <button type="submit" className="btn-primary w-full flex items-center justify-center gap-2">
-                {isRegistering ? 'Register & Continue' : 'Login'}
-                <ArrowRight className="w-5 h-5" />
+              <button 
+                type="submit" 
+                className="btn-primary w-full flex items-center justify-center gap-2"
+                disabled={isLoading}
+              >
+                {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Login'}
+                {!isLoading && <ArrowRight className="w-5 h-5" />}
               </button>
             </form>
 
             <div className="mt-6 text-center">
-              <button
-                onClick={() => {
-                  setIsRegistering(!isRegistering);
-                  setErrors({});
-                }}
+              <Link
+                to="/register"
                 className="text-primary font-medium hover:underline"
               >
-                {isRegistering 
-                  ? 'Already have an account? Login'
-                  : "New farmer? Register here"
-                }
-              </button>
+                New farmer? Register here
+              </Link>
             </div>
           </div>
 
