@@ -68,7 +68,7 @@ export default function CropSetupPage() {
 
       // Save to backend if logged in
       if (farmer?.id) {
-        const response = await fetch('http://localhost:5000/api/crops', {
+        const response = await fetch('http://localhost:5002/api/crops', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(cropData),
